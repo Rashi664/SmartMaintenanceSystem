@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Bills - Smart Society</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0f0e17;
+            color: white;
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: rgba(255,255,255,0.04);
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            padding: 16px 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            backdrop-filter: blur(20px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-brand {
+            font-size: 18px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #a78bfa, #60a5fa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-links { display: flex; gap: 8px; }
+
+        .nav-links a {
+            color: rgba(255,255,255,0.6);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            padding: 8px 16px;
+            border-radius: 10px;
+            transition: all 0.2s;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            background: rgba(255,255,255,0.08);
+            color: white;
+        }
+
+        .logout-btn {
+            color: rgba(255,255,255,0.5);
+            text-decoration: none;
+            font-size: 13px;
+            padding: 8px 14px;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: all 0.2s;
+        }
+
+        .logout-btn:hover { color: white; border-color: rgba(255,255,255,0.3); }
+
+        .main {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 40px 24px;
+        }
+
+        .page-header {
+            margin-bottom: 32px;
+        }
+
+        .page-header h1 {
+            font-size: 28px;
+            font-weight: 800;
+            margin-bottom: 6px;
+        }
+
+        .page-header p {
+            color: rgba(255,255,255,0.5);
+            font-size: 14px;
+        }
+
+        /* SUMMARY CARDS */
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .summary-card {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 16px;
+            padding: 24px;
+        }
+
+        .summary-card.unpaid { border-left: 3px solid #f87171; }
+        .summary-card.paid   { border-left: 3px solid #34d399; }
+        .summary-card.total  { border-left: 3px solid #60a5fa; }
+
+        .summary-icon { font-size: 26px; margin-bottom: 10px; }
+
+        .summary-value {
+            font-size: 28px;
+            font-weight: 800;
+            margin-bottom: 4px;
+        }
+
+        .summary-label {
+            font-size: 13px;
+            color: rgba(255,255,255,0.5);
+        }
+
+        .table-card {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        table { width: 100%; border-collapse: collapse; }
+
+        thead { background: rgba(255,255,255,0.05); }
+
+        th {
+            padding: 14px 20px;
+            text-align: left;
+            font-size: 12px;
+            font-weight: 600;
+            color: rgba(255,255,255,0.4);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            padding: 16px 20px;
+            font-size: 14px;
+            color: rgba(255,255,255,0.85);
+            border-top: 1px solid rgba(255,255,255,0.05);
+        }
+
+        tr:hover td { background: rgba(255,255,255,0.02); }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-paid   { background: rgba(16,185,129,0.15); color: #34d399; border: 1px solid rgba(16,185,129,0.3); }
+        .badge-unpaid { background: rgba(239,68,68,0.15);  color: #f87171; border: 1px solid rgba(239,68,68,0.3); }
+
+        .amount {
+            font-weight: 700;
+            font-size: 15px;
+            color: #a78bfa;
+        }
+
+        .overdue {
+            font-size: 11px;
+            color: #f87171;
+            margin-left: 6px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 64px;
+            color: rgba(255,255,255,0.3);
+        }
+
+        .empty-state div { font-size: 56px; margin-bottom: 16px; }
+    </style>
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="nav-brand">🏢 SmartSociety</div>
+    <div class="nav-links">
+        <a href="/resident/dashboard">Dashboard</a>
+        <a href="/resident/complaints">My Complaints</a>
+        <a href="/resident/bills" class="active">My Bills</a>
+        <a href="/resident/notices">Notices</a>
+    </div>
+    <a href="/logout" class="logout-btn">Logout</a>
+</nav>
+
+<div class="main">
+
+    <div class="page-header">
+        <h1>💰 My Bills</h1>
+        <p>View and track your society maintenance bills</p>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="summary-grid">
+        <div class="summary-card total">
+            <div class="summary-icon">📋</div>
+            <div class="summary-value" th:text="${bills.size()}">0</div>
+            <div class="summary-label">Total Bills</div>
+        </div>
+        <div class="summary-card unpaid">
+            <div class="summary-icon">⚠️</div>
+            <div class="summary-value"
+                 th:text="${#lists.size(bills.?[status == 'Unpaid'])}">0</div>
+            <div class="summary-label">Unpaid Bills</div>
+        </div>
+        <div class="summary-card paid">
+            <div class="summary-icon">✅</div>
+            <div class="summary-value"
+                 th:text="${#lists.size(bills.?[status == 'Paid'])}">0</div>
+            <div class="summary-label">Paid Bills</div>
+        </div>
+    </div>
+
+    <!-- Bills Table -->
+    <div class="table-card">
+        <table th:if="${!bills.isEmpty()}">
+            <thead>
+            <tr>
+                <th>#</th>
+                <th>Bill Month</th>
+                <th>Amount</th>
+                <th>Due Date</th>
+                <th>Status</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="b : ${bills}">
+                <td th:text="${b.billId}"></td>
+                <td th:text="${b.billMonth}"></td>
+                <td><span class="amount">₹<span th:text="${b.amount}"></span></span></td>
+                <td>
+                    <span th:text="${b.dueDate}"></span>
+                    <span class="overdue"
+                          th:if="${b.status == 'Unpaid'}">⚠ Pay Soon</span>
+                </td>
+                <td>
+                        <span class="badge"
+                              th:classappend="${b.status == 'Paid'} ? 'badge-paid' : 'badge-unpaid'"
+                              th:text="${b.status}"></span>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+
+        <div class="empty-state" th:if="${bills.isEmpty()}">
+            <div>💳</div>
+            No bills generated yet.
+        </div>
+    </div>
+</div>
+</body>
+</html>

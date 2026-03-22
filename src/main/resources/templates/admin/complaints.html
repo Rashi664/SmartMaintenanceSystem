@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All Complaints - Admin</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0a0a12;
+            color: white;
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: rgba(255,255,255,0.04);
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            padding: 16px 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            backdrop-filter: blur(20px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-brand {
+            font-size: 18px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #f87171, #fb923c);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-links { display: flex; gap: 8px; }
+
+        .nav-links a {
+            color: rgba(255,255,255,0.6);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            padding: 8px 16px;
+            border-radius: 10px;
+            transition: all 0.2s;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            background: rgba(255,255,255,0.08);
+            color: white;
+        }
+
+        .admin-badge {
+            background: linear-gradient(135deg, #dc2626, #b91c1c);
+            padding: 8px 16px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .logout-btn {
+            color: rgba(255,255,255,0.5);
+            text-decoration: none;
+            font-size: 13px;
+            padding: 8px 14px;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: all 0.2s;
+            margin-left: 10px;
+        }
+
+        .logout-btn:hover { color: white; border-color: rgba(255,255,255,0.3); }
+
+        .main {
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 40px 24px;
+        }
+
+        .page-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 32px;
+        }
+
+        .page-header h1 { font-size: 28px; font-weight: 800; }
+        .page-header p { color: rgba(255,255,255,0.5); font-size: 14px; margin-top: 4px; }
+
+        /* FILTER PILLS */
+        .filter-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+
+        .filter-pill {
+            padding: 8px 18px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            border: 1px solid rgba(255,255,255,0.1);
+            background: rgba(255,255,255,0.04);
+            color: rgba(255,255,255,0.6);
+            transition: all 0.2s;
+            text-decoration: none;
+        }
+
+        .filter-pill:hover, .filter-pill.active {
+            background: rgba(124,58,237,0.2);
+            border-color: #7c3aed;
+            color: white;
+        }
+
+        .filter-pill.high {
+            border-color: rgba(239,68,68,0.4);
+            color: #f87171;
+        }
+
+        .filter-pill.medium {
+            border-color: rgba(245,158,11,0.4);
+            color: #fbbf24;
+        }
+
+        .filter-pill.low {
+            border-color: rgba(16,185,129,0.4);
+            color: #34d399;
+        }
+
+        .table-card {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        table { width: 100%; border-collapse: collapse; }
+        thead { background: rgba(255,255,255,0.05); }
+
+        th {
+            padding: 14px 16px;
+            text-align: left;
+            font-size: 11px;
+            font-weight: 600;
+            color: rgba(255,255,255,0.4);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            padding: 14px 16px;
+            font-size: 13px;
+            color: rgba(255,255,255,0.85);
+            border-top: 1px solid rgba(255,255,255,0.04);
+        }
+
+        tr:hover td { background: rgba(255,255,255,0.02); }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .badge-high   { background: rgba(239,68,68,0.2);  color: #f87171; border: 1px solid rgba(239,68,68,0.3); }
+        .badge-medium { background: rgba(245,158,11,0.2); color: #fbbf24; border: 1px solid rgba(245,158,11,0.3); }
+        .badge-low    { background: rgba(16,185,129,0.2); color: #34d399; border: 1px solid rgba(16,185,129,0.3); }
+        .badge-pending  { background: rgba(245,158,11,0.15); color: #fbbf24; }
+        .badge-progress { background: rgba(59,130,246,0.15); color: #60a5fa; }
+        .badge-resolved { background: rgba(16,185,129,0.15); color: #34d399; }
+
+        .score-pill {
+            background: rgba(255,255,255,0.08);
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .escalation-tag {
+            display: block;
+            font-size: 10px;
+            color: #f87171;
+            margin-top: 3px;
+        }
+
+        .status-form {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+
+        select.status-select {
+            padding: 6px 10px;
+            font-size: 12px;
+            border-radius: 8px;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: white;
+            font-family: 'Inter', sans-serif;
+            outline: none;
+        }
+
+        select.status-select option { background: #1a1830; }
+
+        .btn-update {
+            padding: 6px 12px;
+            background: linear-gradient(135deg, #7c3aed, #4f46e5);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.2s;
+        }
+
+        .btn-update:hover { transform: translateY(-1px); }
+
+        .empty-state {
+            text-align: center;
+            padding: 64px;
+            color: rgba(255,255,255,0.3);
+        }
+
+        .empty-state div { font-size: 56px; margin-bottom: 16px; }
+    </style>
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="nav-brand">🔑 Admin Panel</div>
+    <div class="nav-links">
+        <a href="/admin/dashboard">Dashboard</a>
+        <a href="/admin/complaints" class="active">All Complaints</a>
+        <a href="/admin/residents">Residents</a>
+        <a href="/admin/categories">Categories</a>
+    </div>
+    <div style="display:flex; align-items:center;">
+        <span class="admin-badge">🔑 Administrator</span>
+        <a href="/logout" class="logout-btn">Logout</a>
+    </div>
+</nav>
+
+<div class="main">
+
+    <div class="page-header">
+        <div>
+            <h1>📋 All Complaints</h1>
+            <p>Manage and update complaint statuses with escalation tracking</p>
+        </div>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="filter-bar">
+        <span class="filter-pill active">All</span>
+        <span class="filter-pill high" onclick="filterTable('High')">🔴 High Priority</span>
+        <span class="filter-pill medium" onclick="filterTable('Medium')">🟡 Medium Priority</span>
+        <span class="filter-pill low" onclick="filterTable('Low')">🟢 Low Priority</span>
+        <span class="filter-pill" onclick="filterTable('Pending')">⏳ Pending</span>
+        <span class="filter-pill" onclick="filterTable('Resolved')">✅ Resolved</span>
+        <span class="filter-pill" onclick="filterTable('all')">Show All</span>
+    </div>
+
+    <div class="table-card">
+        <table th:if="${!complaints.isEmpty()}" id="complaintsTable">
+            <thead>
+            <tr>
+                <th>#</th>
+                <th>Resident</th>
+                <th>Title</th>
+                <th>Category</th>
+                <th>Impact</th>
+                <th>Urgency</th>
+                <th>Score</th>
+                <th>Priority</th>
+                <th>Status</th>
+                <th>Filed</th>
+                <th>Update Status</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="c : ${complaints}">
+                <td th:text="${c.complaintId}"></td>
+                <td>
+                    <div th:text="${c.resident.fullName}"></div>
+                    <div style="font-size:11px; color:rgba(255,255,255,0.4);"
+                         th:text="'Wing ' + ${c.resident.wing} + ' · ' + ${c.resident.roomNo}"></div>
+                </td>
+                <td>
+                    <div th:text="${c.title}"></div>
+                    <span class="escalation-tag"
+                          th:if="${c.escalationLevel == 1}">⚠️ Escalated +48hr</span>
+                    <span class="escalation-tag"
+                          th:if="${c.escalationLevel == 2}">🚨 Force High +72hr</span>
+                </td>
+                <td th:text="${c.category.categoryName}"></td>
+                <td th:text="${c.impactLevel == 1} ? 'Room' : (${c.impactLevel == 2} ? 'Wing' : 'Building')"></td>
+                <td th:text="${c.urgencyLevel == 1} ? 'Normal' : (${c.urgencyLevel == 2} ? 'Urgent' : 'Emergency')"></td>
+                <td><span class="score-pill" th:text="${c.priorityScore}"></span></td>
+                <td>
+                        <span class="badge"
+                              th:classappend="${c.priority == 'High'} ? 'badge-high' : (${c.priority == 'Medium'} ? 'badge-medium' : 'badge-low')"
+                              th:text="${c.priority}"></span>
+                </td>
+                <td>
+                        <span class="badge"
+                              th:classappend="${c.status == 'Pending'} ? 'badge-pending' : (${c.status == 'In Progress'} ? 'badge-progress' : 'badge-resolved')"
+                              th:text="${c.status}"></span>
+                </td>
+                <td th:text="${#temporals.format(c.createdAt, 'dd MMM yy')}"></td>
+                <td>
+                    <form th:action="@{/admin/complaint/update-status}" method="post" class="status-form">
+                        <input type="hidden" name="complaintId" th:value="${c.complaintId}"/>
+                        <select name="status" class="status-select">
+                            <option value="Pending"     th:selected="${c.status == 'Pending'}">Pending</option>
+                            <option value="In Progress" th:selected="${c.status == 'In Progress'}">In Progress</option>
+                            <option value="Resolved"    th:selected="${c.status == 'Resolved'}">Resolved</option>
+                        </select>
+                        <button type="submit" class="btn-update">✓</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+
+        <div class="empty-state" th:if="${complaints.isEmpty()}">
+            <div>📭</div>
+            No complaints found.
+        </div>
+    </div>
+</div>
+
+<script>
+    function filterTable(filter) {
+        const rows = document.querySelectorAll('#complaintsTable tbody tr');
+        rows.forEach(row => {
+            const text = row.innerText;
+            if (filter === 'all') {
+                row.style.display = '';
+            } else {
+                row.style.display = text.includes(filter) ? '' : 'none';
+            }
+        });
+
+        document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+        event.target.classList.add('active');
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Categories - Admin</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0a0a12;
+            color: white;
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: rgba(255,255,255,0.04);
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            padding: 16px 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            backdrop-filter: blur(20px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-brand {
+            font-size: 18px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #f87171, #fb923c);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-links { display: flex; gap: 8px; }
+
+        .nav-links a {
+            color: rgba(255,255,255,0.6);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            padding: 8px 16px;
+            border-radius: 10px;
+            transition: all 0.2s;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            background: rgba(255,255,255,0.08);
+            color: white;
+        }
+
+        .admin-badge {
+            background: linear-gradient(135deg, #dc2626, #b91c1c);
+            padding: 8px 16px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .logout-btn {
+            color: rgba(255,255,255,0.5);
+            text-decoration: none;
+            font-size: 13px;
+            padding: 8px 14px;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: all 0.2s;
+            margin-left: 10px;
+        }
+
+        .logout-btn:hover { color: white; border-color: rgba(255,255,255,0.3); }
+
+        .main {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 40px 24px;
+        }
+
+        .page-header {
+            margin-bottom: 32px;
+        }
+
+        .page-header h1 { font-size: 28px; font-weight: 800; margin-bottom: 6px; }
+        .page-header p  { color: rgba(255,255,255,0.5); font-size: 14px; }
+
+        .two-col {
+            display: grid;
+            grid-template-columns: 340px 1fr;
+            gap: 24px;
+        }
+
+        .panel {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 16px;
+            overflow: hidden;
+            height: fit-content;
+        }
+
+        .panel-header {
+            padding: 18px 24px;
+            background: rgba(255,255,255,0.04);
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+        }
+
+        .panel-header h3 { font-size: 16px; font-weight: 700; }
+
+        .panel-body { padding: 24px; }
+
+        .form-group { margin-bottom: 16px; }
+
+        label {
+            display: block;
+            font-size: 12px;
+            font-weight: 500;
+            color: rgba(255,255,255,0.5);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 11px 14px;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 10px;
+            color: white;
+            font-size: 14px;
+            font-family: 'Inter', sans-serif;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        input::placeholder, textarea::placeholder { color: rgba(255,255,255,0.25); }
+        input:focus, select:focus, textarea:focus {
+            border-color: #7c3aed;
+            background: rgba(124,58,237,0.08);
+        }
+
+        .weight-hint {
+            font-size: 11px;
+            color: rgba(255,255,255,0.35);
+            margin-top: 5px;
+        }
+
+        .btn {
+            padding: 11px 20px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: 'Inter', sans-serif;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #7c3aed, #4f46e5);
+            color: white;
+            width: 100%;
+            text-align: center;
+        }
+
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(124,58,237,0.4); }
+
+        .btn-sm {
+            padding: 5px 12px;
+            font-size: 12px;
+            border-radius: 8px;
+        }
+
+        .btn-toggle-on {
+            background: rgba(16,185,129,0.15);
+            color: #34d399;
+            border: 1px solid rgba(16,185,129,0.3);
+        }
+
+        .btn-toggle-off {
+            background: rgba(239,68,68,0.15);
+            color: #f87171;
+            border: 1px solid rgba(239,68,68,0.3);
+        }
+
+        .btn-danger {
+            background: rgba(239,68,68,0.1);
+            color: #f87171;
+            border: 1px solid rgba(239,68,68,0.2);
+        }
+
+        table { width: 100%; border-collapse: collapse; }
+        thead { background: rgba(255,255,255,0.05); }
+
+        th {
+            padding: 12px 16px;
+            text-align: left;
+            font-size: 11px;
+            font-weight: 600;
+            color: rgba(255,255,255,0.4);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            padding: 14px 16px;
+            font-size: 13px;
+            color: rgba(255,255,255,0.85);
+            border-top: 1px solid rgba(255,255,255,0.04);
+        }
+
+        tr:hover td { background: rgba(255,255,255,0.02); }
+
+        .weight-bar-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .weight-bar {
+            flex: 1;
+            height: 6px;
+            background: rgba(255,255,255,0.08);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .weight-fill {
+            height: 100%;
+            border-radius: 3px;
+        }
+
+        .w1 { width: 33%; background: #34d399; }
+        .w2 { width: 66%; background: #fbbf24; }
+        .w3 { width: 100%; background: #f87171; }
+
+        .status-active   { color: #34d399; font-size: 12px; font-weight: 600; }
+        .status-inactive { color: #f87171; font-size: 12px; font-weight: 600; }
+
+        .actions { display: flex; gap: 8px; }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: rgba(255,255,255,0.3);
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="nav-brand">🔑 Admin Panel</div>
+    <div class="nav-links">
+        <a href="/admin/dashboard">Dashboard</a>
+        <a href="/admin/complaints">All Complaints</a>
+        <a href="/admin/residents">Residents</a>
+        <a href="/admin/categories" class="active">Categories</a>
+    </div>
+    <div style="display:flex; align-items:center;">
+        <span class="admin-badge">🔑 Administrator</span>
+        <a href="/logout" class="logout-btn">Logout</a>
+    </div>
+</nav>
+
+<div class="main">
+
+    <div class="page-header">
+        <h1>🗂️ Complaint Categories</h1>
+        <p>Manage complaint categories and their priority weights</p>
+    </div>
+
+    <div class="two-col">
+
+        <!-- Add Category Form -->
+        <div class="panel">
+            <div class="panel-header">
+                <h3>➕ Add New Category</h3>
+            </div>
+            <div class="panel-body">
+                <form th:action="@{/admin/categories/add}" method="post">
+                    <div class="form-group">
+                        <label>Category Name</label>
+                        <input type="text" name="categoryName"
+                               placeholder="e.g. Swimming Pool" required/>
+                    </div>
+                    <div class="form-group">
+                        <label>Severity Weight</label>
+                        <select name="weight" required>
+                            <option value="">Select weight</option>
+                            <option value="1">1 — Minor (Cosmetic issues)</option>
+                            <option value="2">2 — Moderate (Functional issues)</option>
+                            <option value="3">3 — Severe (Safety issues)</option>
+                        </select>
+                        <div class="weight-hint">
+                            Weight affects automatic priority calculation
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Description (Optional)</label>
+                        <input type="text" name="description"
+                               placeholder="Brief description"/>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Add Category</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Categories Table -->
+        <div class="panel">
+            <div class="panel-header">
+                <h3>📋 All Categories (<span th:text="${categories.size()}">0</span>)</h3>
+            </div>
+            <table th:if="${!categories.isEmpty()}">
+                <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Category</th>
+                    <th>Weight</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="cat : ${categories}">
+                    <td th:text="${cat.categoryId}"></td>
+                    <td>
+                        <div th:text="${cat.categoryName}"></div>
+                        <div style="font-size:11px; color:rgba(255,255,255,0.35);"
+                             th:text="${cat.description}"></div>
+                    </td>
+                    <td>
+                        <div class="weight-bar-wrap">
+                                <span th:text="${cat.weight}"
+                                      style="font-weight:700; font-size:13px;"></span>
+                            <div class="weight-bar">
+                                <div class="weight-fill"
+                                     th:classappend="${cat.weight == 1} ? 'w1' : (${cat.weight == 2} ? 'w2' : 'w3')"></div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <span th:if="${cat.isActive == 1}"  class="status-active">● Active</span>
+                        <span th:if="${cat.isActive == 0}" class="status-inactive">● Inactive</span>
+                    </td>
+                    <td>
+                        <div class="actions">
+                            <a th:href="@{/admin/categories/toggle/{id}(id=${cat.categoryId})}"
+                               class="btn btn-sm"
+                               th:classappend="${cat.isActive == 1} ? 'btn-toggle-on' : 'btn-toggle-off'"
+                               th:text="${cat.isActive == 1} ? 'Disable' : 'Enable'"></a>
+                            <a th:href="@{/admin/categories/delete/{id}(id=${cat.categoryId})}"
+                               class="btn btn-sm btn-danger"
+                               onclick="return confirm('Delete this category?')">Delete</a>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+            <div class="empty-state" th:if="${categories.isEmpty()}">
+                No categories found.
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

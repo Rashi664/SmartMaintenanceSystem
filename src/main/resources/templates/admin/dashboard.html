@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Smart Society</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0a0a12;
+            color: white;
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: rgba(255,255,255,0.04);
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            padding: 16px 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            backdrop-filter: blur(20px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-brand {
+            font-size: 18px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #f87171, #fb923c);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-links { display: flex; gap: 8px; }
+
+        .nav-links a {
+            color: rgba(255,255,255,0.6);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            padding: 8px 16px;
+            border-radius: 10px;
+            transition: all 0.2s;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            background: rgba(255,255,255,0.08);
+            color: white;
+        }
+
+        .admin-badge {
+            background: linear-gradient(135deg, #dc2626, #b91c1c);
+            padding: 8px 16px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .logout-btn {
+            color: rgba(255,255,255,0.5);
+            text-decoration: none;
+            font-size: 13px;
+            padding: 8px 14px;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: all 0.2s;
+            margin-left: 10px;
+        }
+
+        .logout-btn:hover { color: white; border-color: rgba(255,255,255,0.3); }
+
+        .main {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 24px;
+        }
+
+        .page-header {
+            margin-bottom: 32px;
+        }
+
+        .page-header h1 {
+            font-size: 32px;
+            font-weight: 800;
+            margin-bottom: 6px;
+        }
+
+        .page-header p { color: rgba(255,255,255,0.5); font-size: 15px; }
+
+        /* STATS */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 16px;
+            padding: 24px;
+            transition: transform 0.2s;
+        }
+
+        .stat-card:hover { transform: translateY(-3px); }
+        .stat-icon { font-size: 28px; margin-bottom: 12px; }
+        .stat-value { font-size: 36px; font-weight: 800; margin-bottom: 4px; }
+        .stat-label { font-size: 13px; color: rgba(255,255,255,0.5); }
+
+        .stat-card.red    { border-left: 3px solid #f87171; }
+        .stat-card.orange { border-left: 3px solid #fb923c; }
+        .stat-card.blue   { border-left: 3px solid #60a5fa; }
+        .stat-card.green  { border-left: 3px solid #34d399; }
+
+        /* TWO COL GRID */
+        .two-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .panel {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .panel-header {
+            padding: 18px 24px;
+            background: rgba(255,255,255,0.04);
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .panel-header h3 { font-size: 16px; font-weight: 700; }
+
+        .panel-body { padding: 20px 24px; }
+
+        /* FORMS */
+        .form-group { margin-bottom: 14px; }
+
+        label {
+            display: block;
+            font-size: 12px;
+            font-weight: 500;
+            color: rgba(255,255,255,0.5);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 11px 14px;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 10px;
+            color: white;
+            font-size: 14px;
+            font-family: 'Inter', sans-serif;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        textarea { resize: vertical; min-height: 80px; }
+        select option { background: #1a1830; }
+        input::placeholder, textarea::placeholder { color: rgba(255,255,255,0.25); }
+        input:focus, select:focus, textarea:focus {
+            border-color: #7c3aed;
+            background: rgba(124,58,237,0.08);
+        }
+
+        .btn {
+            padding: 11px 20px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: 'Inter', sans-serif;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary { background: linear-gradient(135deg, #7c3aed, #4f46e5); color: white; }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(124,58,237,0.4); }
+        .btn-danger  { background: rgba(239,68,68,0.15); color: #f87171; border: 1px solid rgba(239,68,68,0.3); }
+        .btn-danger:hover  { background: rgba(239,68,68,0.25); }
+        .btn-full { width: 100%; text-align: center; }
+
+        /* NOTICE LIST */
+        .notice-item {
+            padding: 14px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .notice-item:last-child { border-bottom: none; }
+        .notice-item h4 { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+        .notice-item p  { font-size: 12px; color: rgba(255,255,255,0.45); line-height: 1.5; }
+
+        /* TABLE */
+        .table-card {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 16px;
+            overflow: hidden;
+            margin-bottom: 32px;
+        }
+
+        .table-header {
+            padding: 18px 24px;
+            background: rgba(255,255,255,0.04);
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .table-header h3 { font-size: 16px; font-weight: 700; }
+
+        table { width: 100%; border-collapse: collapse; }
+        thead { background: rgba(255,255,255,0.04); }
+
+        th {
+            padding: 12px 20px;
+            text-align: left;
+            font-size: 11px;
+            font-weight: 600;
+            color: rgba(255,255,255,0.4);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            padding: 14px 20px;
+            font-size: 14px;
+            color: rgba(255,255,255,0.85);
+            border-top: 1px solid rgba(255,255,255,0.04);
+        }
+
+        tr:hover td { background: rgba(255,255,255,0.02); }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-high   { background: rgba(239,68,68,0.2);  color: #f87171; border: 1px solid rgba(239,68,68,0.3); }
+        .badge-medium { background: rgba(245,158,11,0.2); color: #fbbf24; border: 1px solid rgba(245,158,11,0.3); }
+        .badge-low    { background: rgba(16,185,129,0.2); color: #34d399; border: 1px solid rgba(16,185,129,0.3); }
+        .badge-pending  { background: rgba(245,158,11,0.15); color: #fbbf24; }
+        .badge-progress { background: rgba(59,130,246,0.15); color: #60a5fa; }
+        .badge-resolved { background: rgba(16,185,129,0.15); color: #34d399; }
+        .badge-paid     { background: rgba(16,185,129,0.15); color: #34d399; }
+        .badge-unpaid   { background: rgba(239,68,68,0.15);  color: #f87171; }
+
+        select.status-select {
+            padding: 6px 10px;
+            font-size: 12px;
+            border-radius: 8px;
+            width: auto;
+        }
+
+        .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: rgba(255,255,255,0.3);
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="nav-brand">🔑 Admin Panel</div>
+    <div class="nav-links">
+        <a href="/admin/dashboard" class="active">Dashboard</a>
+        <a href="/admin/complaints">All Complaints</a>
+        <a href="/admin/residents">Residents</a>
+        <a href="/admin/categories">Categories</a>
+    </div>
+    <div style="display:flex; align-items:center;">
+        <span class="admin-badge">🔑 Administrator</span>
+        <a href="/logout" class="logout-btn">Logout</a>
+    </div>
+</nav>
+
+<div class="main">
+
+    <div class="page-header">
+        <h1>Admin Dashboard 🎛️</h1>
+        <p>Manage complaints, bills, notices and residents</p>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid">
+        <div class="stat-card red">
+            <div class="stat-icon">📋</div>
+            <div class="stat-value" th:text="${complaints.size()}">0</div>
+            <div class="stat-label">Total Complaints</div>
+        </div>
+        <div class="stat-card orange">
+            <div class="stat-icon">⏳</div>
+            <div class="stat-value"
+                 th:text="${#lists.size(complaints.?[status == 'Pending'])}">0</div>
+            <div class="stat-label">Pending</div>
+        </div>
+        <div class="stat-card blue">
+            <div class="stat-icon">👥</div>
+            <div class="stat-value" th:text="${residents.size()}">0</div>
+            <div class="stat-label">Total Residents</div>
+        </div>
+        <div class="stat-card green">
+            <div class="stat-icon">💰</div>
+            <div class="stat-value" th:text="${bills.size()}">0</div>
+            <div class="stat-label">Total Bills</div>
+        </div>
+    </div>
+
+    <!-- Add Notice + Notice List -->
+    <div class="two-col">
+        <div class="panel">
+            <div class="panel-header">
+                <h3>📢 Post New Notice</h3>
+            </div>
+            <div class="panel-body">
+                <form th:action="@{/admin/notice/add}" method="post">
+                    <div class="form-group">
+                        <label>Notice Title</label>
+                        <input type="text" name="title" placeholder="Enter notice title" required/>
+                    </div>
+                    <div class="form-group">
+                        <label>Message</label>
+                        <textarea name="message" placeholder="Write the notice message..."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-full">Post Notice</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-header">
+                <h3>📋 Recent Notices</h3>
+            </div>
+            <div class="panel-body">
+                <div th:if="${notices.isEmpty()}" class="empty-state">No notices yet.</div>
+                <div th:each="n : ${notices}" class="notice-item">
+                    <div>
+                        <h4 th:text="${n.title}"></h4>
+                        <p th:text="${n.message}"></p>
+                    </div>
+                    <a th:href="@{/admin/notice/delete/{id}(id=${n.noticeId})}"
+                       class="btn btn-danger"
+                       onclick="return confirm('Delete this notice?')">✕</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Bill -->
+    <div class="table-card">
+        <div class="table-header">
+            <h3>💰 Generate New Bill</h3>
+        </div>
+        <div style="padding: 24px;">
+            <form th:action="@{/admin/bill/add}" method="post">
+                <div class="row">
+                    <div class="form-group">
+                        <label>Select Resident</label>
+                        <select name="residentId" required>
+                            <option value="">Choose resident</option>
+                            <option th:each="r : ${residents}"
+                                    th:value="${r.residentId}"
+                                    th:text="${r.fullName + ' - Wing ' + r.wing + ' Room ' + r.roomNo}"></option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Amount (₹)</label>
+                        <input type="number" name="amount" placeholder="e.g. 2500" step="0.01" required/>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label>Bill Month</label>
+                        <input type="text" name="billMonth" placeholder="e.g. March 2026" required/>
+                    </div>
+                    <div class="form-group">
+                        <label>Due Date</label>
+                        <input type="date" name="dueDate" required/>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary">Generate Bill</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Recent Complaints -->
+    <div class="table-card">
+        <div class="table-header">
+            <h3>📋 Recent Complaints</h3>
+            <a href="/admin/complaints" class="btn btn-primary">View All</a>
+        </div>
+        <table th:if="${!complaints.isEmpty()}">
+            <thead>
+            <tr>
+                <th>#</th>
+                <th>Resident</th>
+                <th>Title</th>
+                <th>Category</th>
+                <th>Priority</th>
+                <th>Status</th>
+                <th>Update</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="c, i : ${complaints}" th:if="${i.index < 5}">
+                <td th:text="${c.complaintId}"></td>
+                <td th:text="${c.resident.fullName}"></td>
+                <td th:text="${c.title}"></td>
+                <td th:text="${c.category.categoryName}"></td>
+                <td>
+                        <span class="badge"
+                              th:classappend="${c.priority == 'High'} ? 'badge-high' : (${c.priority == 'Medium'} ? 'badge-medium' : 'badge-low')"
+                              th:text="${c.priority}"></span>
+                </td>
+                <td>
+                        <span class="badge"
+                              th:classappend="${c.status == 'Pending'} ? 'badge-pending' : (${c.status == 'In Progress'} ? 'badge-progress' : 'badge-resolved')"
+                              th:text="${c.status}"></span>
+                </td>
+                <td>
+                    <form th:action="@{/admin/complaint/update-status}" method="post"
+                          style="display:flex; gap:8px;">
+                        <input type="hidden" name="complaintId" th:value="${c.complaintId}"/>
+                        <select name="status" class="status-select">
+                            <option value="Pending">Pending</option>
+                            <option value="In Progress">In Progress</option>
+                            <option value="Resolved">Resolved</option>
+                        </select>
+                        <button type="submit" class="btn btn-primary" style="padding:6px 12px; font-size:12px;">Update</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+        <div class="empty-state" th:if="${complaints.isEmpty()}">No complaints yet.</div>
+    </div>
+
+</div>
+</body>
+</html>
